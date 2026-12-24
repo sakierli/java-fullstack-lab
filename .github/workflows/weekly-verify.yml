@@ -1,0 +1,112 @@
+name: Weekly Study Auto Verify
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  secret-and-leak-guard:
+    name: 安全与防误泄检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 扫描常见明文密钥与私钥
+        run: |
+          if grep -rnE "(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN (RSA|OPENSSH) PRIVATE KEY)" . \
+            --exclude-dir=.git \
+            --exclude-dir=node_modules \
+            --exclude="weekly-verify.yml"; then
+            echo "::error::检测到疑似明文密钥或私钥，请立即移除并改用环境变量！"
+            exit 1
+          fi
+          echo "### 安全扫描：通过（未发现常见明文密钥或私钥）" >> "$GITHUB_STEP_SUMMARY"
+
+  java-stage-verify:
+    name: 阶段实验 Maven 单元测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: 发现并执行 stage1 / stage2 下所有 Maven 模块测试
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          poms=(stage1-java-mysql/*/pom.xml stage2-middleware/*/pom.xml)
+          if [ ${#poms[@]} -eq 0 ]; then
+            echo "### 阶段实验检查：暂无 Maven 模块" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "### 阶段实验 Maven 单元测试"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          for pom in "${poms[@]}"; do
+            echo "::group::Running mvn test for $pom"
+            mvn -B -f "$pom" test
+            echo "::endgroup::"
+            echo "- ✅ \`$pom\` 通过" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  backend-verify:
+    name: Mini-SCM 后端编译与测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查后端模块是否已启用
+        id: check
+        shell: bash
+        run: |
+          if [ -f "mini-scm-backend/pom.xml" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "### Mini-SCM 后端：尚未启用（W06 开始）" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.check.outputs.exists == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: 执行后端 Maven 测试
+        if: steps.check.outputs.exists == 'true'
+        working-directory: ./mini-scm-backend
+        run: |
+          mvn -B test
+          echo "### Mini-SCM 后端：mvn test 通过" >> "$GITHUB_STEP_SUMMARY"
+
+  frontend-verify:
+    name: Mini-SCM 前端类型检查与构建
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查前端模块是否已启用
+        id: check
+        shell: bash
+        run: |
+          if [ -f "mini-scm-frontend/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "### Mini-SCM 前端：尚未启用（W11 开始）" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.exists == 'true'
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: ./mini-scm-frontend/package-lock.json
+      - name: 安装依赖、TS 校验与生产构建
+        if: steps.check.outputs.exists == 'true'
+        working-directory: ./mini-scm-frontend
+        run: |
+          npm ci
+          npx vue-tsc --noEmit
+          npm run build
+          echo "### Mini-SCM 前端：vue-tsc 与 build 通过" >> "$GITHUB_STEP_SUMMARY"
