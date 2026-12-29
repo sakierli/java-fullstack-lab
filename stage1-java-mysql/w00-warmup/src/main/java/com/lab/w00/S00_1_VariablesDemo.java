@@ -15,9 +15,9 @@ public class S00_1_VariablesDemo {
     public static void main(String[] args) {
         String name = "Saki";
         int age = 30;
-        double high = 183.4;
+        double height  = 183.4;
 
-        System.out.println("name = " + name + "\n" + "age = " + age + "\n" + "high = " + high);
+        System.out.println("name = " + name + "\n" + "age = " + age + "\n" + "height  = " + height );
 
         // 整数运算：
         int n = 100;
@@ -53,5 +53,16 @@ public class S00_1_VariablesDemo {
         int c1 = 65281;
         String s = "" + (char) a1 + (char) b1 + (char) c1; // 强转 char 后拼接，前面补 "" 避免被数值提升为 int
         System.out.println(s);
+
+        System.out.println("5 / 2 = " + (5 / 2));
+        System.out.println("5.0 / 2 = " + (5.0 / 2));
+        System.out.println("1.0 / 0 = " + (1.0 / 0));
+        System.out.println("0.0 / 0 = " + (0.0 / 0));
+        try {
+            int x = 1 / 0;
+            System.out.println(x);
+        } catch (ArithmeticException e) {
+            System.out.println("1 / 0 抛出运行时异常: " + e.getMessage());
+        }
     }
 }

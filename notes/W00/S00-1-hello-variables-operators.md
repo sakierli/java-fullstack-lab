@@ -4,9 +4,9 @@
 
 - **单元编号**：`S00-1`（所属周次：`W00`，阶段：热身（前置））
 - **日期（CST / UTC+8）**：`2026-12-29`
-- **实际档位**：S（20–30m 保底）/ M（90–120m 标准）
-- **签到时间 / 签退时间**：（待补填）
-- **关联代码 / Git Commit**：（提交后可补填 Commit 链接）
+- **实际档位**：M（90–120m 标准）
+- **签到时间 / 签退时间**：`2026-12-29 15:40 CST` → `2026-12-29 18:10 CST`
+- **关联代码 / Git Commit**：`43debf5`（初始提交）及本次补齐除零实验与单测提交（`main`）
 - **当日状态**：`DONE`
 
 ## 2. 跑通后的要点总结（2～3 条大白话，严禁抄书）
@@ -19,17 +19,19 @@
 
 - **实验路径 / 类名**：
   - `stage1-java-mysql/w00-warmup/src/main/java/com/lab/w00/S00_1_VariablesDemo.java`
+  - `stage1-java-mysql/w00-warmup/src/test/java/com/lab/w00/WarmupSmokeTest.java`
 - **完成了哪些实验**：
-  - 定义 `String`、`int`、`double` 变量并打印个人信息；
-  - 等差数列求和（`1 + 2 + ... + 100 = 5050`）；
-  - 一元二次方程求根（浮点运算与 `Math.sqrt`）；
-  - 小学生年龄区间布尔判断（`6~12` 岁）；
-  - Unicode 码转 `char` 并拼接成字符串 `"Hi！"`。
+  - 定义 `String`、`int`、`double`（`height`）变量并打印个人信息；
+  - 等差数列求和（`1 + 2 + ... + 100 = 5050`）与一元二次方程求根（浮点运算与 `Math.sqrt`）；
+  - 小学生年龄区间布尔判断（`6~12` 岁）与 Unicode 码转 `char` 拼接 `"Hi！"`；
+  - 整数截断除 vs 浮点除对比（`5 / 2 = 2` vs `5.0 / 2 = 2.5`）；
+  - 除零实验：`try/catch` 捕获 `1 / 0` 抛出的 `ArithmeticException`，实测 `1.0 / 0 = Infinity`、`0.0 / 0 = NaN`；
+  - 在 `WarmupSmokeTest` 中补充 JUnit 5 断言（`assertEquals`、`assertThrows`、`Double.isInfinite`、`Double.isNaN`）并跑通。
 - **遇到的报错、小坑与解决方式**：
   - 求平方时下意识写成 `b^2`，Java 中没有幂运算符，改用 `b * b`（或 `Math.pow(b, 2)`）解决；
   - `char + char` 会被数值提升为 `int` 相加，在算式最前面补 `""` 才能按字符串拼接；
-  - 复查时修正了小学生判断边界：原来误写成 `age1 <= 17`，已改为 `age1 <= 12`；
-  - 浮点数判断相等避免直接用 `==`，改用 `Math.abs(a - b) < 1e-6` 判断差值是否在误差范围内。
+  - 复查时修正了小学生判断边界（`age1 <= 17` → `<= 12`）、变量命名（`high` → `height`）以及浮点比较精度写法（`Math.abs(...) < 1e-6`）；
+  - 首次写 JUnit 单测时把新 `@Test` 方法粘到了类的 `}` 外面且漏了静态导入，放回类内部并补齐 `assertThrows` / `assertTrue` 导入后测试全绿。
 
 ## 4. 一句话复盘 & 追问记录
 
