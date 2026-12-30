@@ -26,7 +26,7 @@
   - [x] 完成并记录多项真实踩坑实验（分支顺序错、差一/退出时机错、运算符优先级坑）；
   - [x] 抽出可测试纯方法（`buildMultiplicationTable(int n)` 与 `checkGuess(...)`，非法输入抛 `IllegalArgumentException`）；
   - [x] 在 `src/test/java/com/lab/w00/` 补齐 JUnit 5 单测（覆盖正常路径、边界值、`assertThrows(IllegalArgumentException.class, ...)`）；
-  - [ ] 格式化代码，Conventional Commit 推送至 `main` 并等 CI 绿灯。
+  - [x] 格式化代码，Conventional Commit 推送至 `main` 并等 CI 绿灯。
 - **完成了哪些实验**：
   - 控制台输出与格式化（`print` / `println` / `printf`）、`Scanner` 输入及成绩变化百分比练习；
   - 分支判断实验：`ifOrder()` 验证分支顺序错位、`ifStringJudge()` 验证字符串内容比较用 `equals()` 与判空短路防 NPE、`switchYield()` 练习箭头 `->` 与 `yield`、`mora()` 用差值法实现石头剪刀布；
