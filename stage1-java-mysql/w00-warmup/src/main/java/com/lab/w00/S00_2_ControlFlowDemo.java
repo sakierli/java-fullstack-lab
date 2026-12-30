@@ -63,17 +63,23 @@ public class S00_2_ControlFlowDemo {
     }
 
     public static void inOutPractise() {
-        //输入输出的练习：请帮小明同学设计一个程序，输入上次考试成绩（int）和本次考试成绩（int），然后输出成绩提高的百分比，保留两位小数位（例如，21.75%）。
+        // 输入输出的练习：请帮小明同学设计一个程序，输入上次考试成绩和本次考试成绩，输出成绩变化百分比，保留两位小数（例如，21.75%）。
         Scanner scanner = new Scanner(System.in); // 创建Scanner对象
         System.out.print("上次成绩：");
-        Double scoreI = scanner.nextDouble();
+        double scoreI = scanner.nextDouble();
         System.out.print("本次成绩：");
-        Double scoreII = scanner.nextDouble();
-        double improve = (1 - (scoreI / scoreII)) * 100;
-        if (scoreI > scoreII) {
-            System.out.printf("成绩降低了" + "%.2f" + "%%\n", improve * -1);
-        } else if (scoreI < scoreII) {
-            System.out.printf("成绩提高了" + "%.2f" + "%%\n", improve);
+        double scoreII = scanner.nextDouble();
+        if (scoreI == scoreII) {
+            System.out.println("成绩持平（0.00%）");
+        } else if (scoreI == 0) {
+            System.out.println("上次成绩为 0，无法计算变化百分比");
+        } else {
+            double changePercent = (scoreII - scoreI) / scoreI * 100;
+            if (scoreII > scoreI) {
+                System.out.printf("成绩提高了%.2f%%\n", changePercent);
+            } else {
+                System.out.printf("成绩降低了%.2f%%\n", Math.abs(changePercent));
+            }
         }
     }
 
@@ -132,6 +138,10 @@ public class S00_2_ControlFlowDemo {
         System.out.println(" 3: Paper");
         // 用户输入:
         int choice = scanner.nextInt();
+        if (choice < 1 || choice > 3) {
+            System.out.println("输入无效，请输入 1、2 或 3");
+            return;
+        }
 
         // 计算机随机数 1, 2, 3:
 //        int random = 1 + (int) Math.random() * 3;
@@ -139,7 +149,7 @@ public class S00_2_ControlFlowDemo {
 //        强制类型转换 (int) 的优先级高于乘法 *，所以会先算 (int) Math.random()，结果永远是 0；
         int random = 1 + (int) (Math.random() * 3);
         System.out.println("电脑出了: " + random);
-        // [批注] 差值法前提是 choice 合法（1~3）；若未先拦截越界输入，如输入 4 对电脑 2（4-2=2）会误判为“你赢了”
+        // [批注] 已前置校验 choice 在 1~3 范围内，避免非法输入（如 4 对电脑 2 差值为 2）误判胜负
         switch (choice - random) {
             case 0:
                 System.out.println("平手");
@@ -205,8 +215,8 @@ public class S00_2_ControlFlowDemo {
     public static void forArrayReverse() {
         //给定一个数组，请用for循环倒序输出每一个元素：
         int[] ns = {1, 4, 9, 16, 25};
-        // [批注] 建议用 i = ns.length - 1 代替写死的 4，这样以后增删数组元素时不会越界或漏打印
-        for (int i = 4; i >= 0; i--) {
+        // [批注] 已改为 i = ns.length - 1，避免硬编码数组长度导致越界或漏打印
+        for (int i = ns.length - 1; i >= 0; i--) {
             System.out.println(ns[i]);
         }
     }

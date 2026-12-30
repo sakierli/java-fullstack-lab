@@ -5,9 +5,9 @@
 - **单元编号**：`S00-2`（所属周次：`W00`，阶段：热身（前置））
 - **日期（CST / UTC+8）**：`2026-12-30`
 - **实际档位**：M（90–120m 标准）
-- **签到时间 / 签退时间**：`2026-12-30 15:48 CST` → `（补完单测并推送验收后补填）`
-- **关联代码 / Git Commit**：`（提交后补填 Commit 哈希）`
-- **当日状态**：`IN_PROGRESS`（代码与单测已就绪，待格式化审阅、推送 `main` 等 CI 绿灯后回填 Commit 与 `DONE`）
+- **签到时间 / 签退时间**：`2026-12-30 15:48 CST` → `2026-12-30 19:45 CST`
+- **关联代码 / Git Commit**：`39702b5`、`5f698c7`（及本轮 Code Review 修复提交，`main`）
+- **当日状态**：`DONE`
 
 ## 2. 跑通后的要点总结（2～3 条大白话，严禁抄书）
 
@@ -65,14 +65,10 @@
 - **追问与纠偏**：
   - `switch` vs `if/else`：能用 `switch` 的都能写成 `if/else`，但比大小、划区间或和变量动态比较只能用 `if/else`；多个独立 `if` 会串分支，用 `if / else if / else` 连起来才严格互斥；
   - `while` 与 `if/else` 不是二选一而是搭档：外层 `while` 管“是否重复”，里层 `if/else` 管“本轮走哪条分支”；
-  - 批注待记优化：`mora()` 差值法应先校验输入 `1~3` 防止非法输入误判；`forArrayReverse()` 起始索引宜用 `ns.length - 1` 代替写死的 `4`；`guessNumber()` 中无占位符提示可用 `print`、重复的 `第%d次，` 可提到 `if` 前只写一次；
+  - 验收 Code Review 修复：`inOutPractise()` 分母改回 `scoreI`（`(scoreII - scoreI) / scoreI * 100`）并补齐 `scoreI == 0` 与成绩持平分支；`mora()` 差值法前补齐 `1~3` 合法性校验；`forArrayReverse()` 起始索引由硬编码 `4` 改为 `ns.length - 1`；
   - 异常校验与单测边界：给纯方法加入口参数检查并 `throw new IllegalArgumentException(...)`，在 JUnit 5 中用 `assertThrows(IllegalArgumentException.class, ...)` 断言异常抛出；`checkGuess` 中必须先判 `guess == target` 再判 `attempt == maxAttempts`，保证最后一次刚好猜中算 `HIT` 而非 `OUT_OF_ATTEMPTS`。
 
 ## 5. 下一步待办
 
-- **完成 `S00-2` 验收收尾**：
-  - 审阅本次代码与单测改动，按需在 IDEA 中执行重新格式化代码；
-  - 使用 Conventional Commit 推送 `main` 并等待 GitHub Actions CI 绿灯；
-  - 回填本笔记 Commit 哈希、签退时间与 `DONE` 状态，准备找 Gemini 验收。
 - **下一单元（`S00-3` · 方法（参数/返回值）与数组）预热**：
   - 打开 `stage1-java-mysql/w00-warmup/src/main/java/com/lab/w00/S00_3_MethodAndArrayDemo.java`，完成求数组最大值和平均值的两个小方法练习。
